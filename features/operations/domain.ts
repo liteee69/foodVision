@@ -110,9 +110,19 @@ export type MetricSnapshot = {
   averageCheckCents: MoneyCents
   tableTurnover: number
   averageFirstContactSeconds: number
+  averageTableDurationSeconds: number
+  kitchenPreparationSeconds: number
+  barPreparationSeconds: number
+  averageResetSeconds: number
+  scheduledStaffCount: number
   activeStaffCount: number
+  scheduledServerCount: number
+  activeServerCount: number
+  laborCostCents: MoneyCents
   potentialWalkoutCount: number
   estimatedLostRevenueCents: MoneyCents
+  negativeReviewCount: number
+  slowServiceReviewCount: number
 }
 
 export type EvidenceKind = "fact" | "correlation" | "likely_cause" | "estimate"
@@ -135,6 +145,7 @@ export type Recommendation = {
   evidenceKind: EvidenceKind
   problem: string
   evidence: readonly string[]
+  measurements: Readonly<Record<string, number>>
   likelyCause: string
   action: string
   expectedImpact: string

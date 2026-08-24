@@ -151,6 +151,18 @@ describe("generateDemoDataset", () => {
     }
 
     expect(activeServersOn("2026-08-18")).toBe(3)
+    expect(visitsOn("2026-08-18").length).toBeLessThan(
+      visitsOn("2026-08-11").length
+    )
+    expect(visitsOn("2026-08-18").length).toBeGreaterThanOrEqual(
+      visitsOn("2026-08-11").length * 0.9
+    )
+    expect(
+      visitsOn("2026-08-18").reduce((sum, visit) => sum + visit.guestCount, 0)
+    ).toBeGreaterThanOrEqual(
+      visitsOn("2026-08-11").reduce((sum, visit) => sum + visit.guestCount, 0) *
+        0.9
+    )
     expect(
       average(
         eventDelayMinutesOn("2026-08-18", "guest_seated", "staff_first_contact")

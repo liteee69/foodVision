@@ -268,14 +268,14 @@ export function generateDemoDataset(seed: string): DemoDataset {
       reviews.push(review)
     }
 
-    const visitCount = hasOverstaffing ? 18 : 30
+    const visitCount = hasOverstaffing ? 18 : hasUnderstaffing ? 28 : 30
 
     for (let visitIndex = 0; visitIndex < visitCount; visitIndex += 1) {
       const visitNumber = dayIndex * 30 + visitIndex + 1
       const visitId = `visit_${String(visitNumber).padStart(5, "0")}`
       const table = tables[(dayIndex * 3 + visitIndex) % tables.length]
       const isDinner = visitIndex >= 10
-      const isWalkout = hasUnderstaffing && visitIndex >= 26
+      const isWalkout = hasUnderstaffing && visitIndex >= visitCount - 4
       const startHour = isDinner ? 18 : 12
       const minuteOffset = isDinner
         ? random.integer(0, 210)
@@ -288,7 +288,9 @@ export function generateDemoDataset(seed: string): DemoDataset {
       const firstContactAt = addMinutes(seatedAt, firstContactMinutes)
       const resetMinutes =
         hasSlowReset && isDinner ? random.integer(14, 20) : random.integer(4, 7)
-      const guestCount = random.integer(1, Math.min(table.capacity, 5))
+      const guestCount = hasUnderstaffing
+        ? Math.min(table.capacity, 3)
+        : random.integer(1, Math.min(table.capacity, 5))
 
       addEvent("guest_seated", table.id, visitId, seatedAt, {
         guestCount,
@@ -351,7 +353,11 @@ export function generateDemoDataset(seed: string): DemoDataset {
           ? minimumDepartureAt
           : typicalDepartureAt
       const readyAt = addMinutes(departedAt, resetMinutes)
-      const subtotalCents = guestCount * random.integer(1_500, 3_000)
+      const subtotalCents =
+        guestCount *
+        (hasUnderstaffing
+          ? random.integer(1_700, 2_400)
+          : random.integer(1_500, 3_000))
       const discountCents = random.chance(0.08)
         ? Math.round(subtotalCents * 0.1)
         : 0
