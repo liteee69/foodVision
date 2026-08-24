@@ -46,7 +46,7 @@ export type Visit = {
   guestCount: number
 }
 
-export type OrderStatus = "open" | "paid" | "cancelled"
+export type OrderStatus = "open" | "paid" | "cancelled" | "refunded"
 
 export type Order = {
   id: EntityId
@@ -59,6 +59,7 @@ export type Order = {
   discountCents: MoneyCents
   taxCents: MoneyCents
   totalCents: MoneyCents
+  refundedCents: MoneyCents
 }
 
 export type StaffRole = "server" | "kitchen" | "bar" | "manager"
