@@ -12,7 +12,7 @@ Historical Demo generates eight repeatable weeks of POS, staffing, kitchen, bar,
 - Vercel — supplies the HTTPS origin required for iPhone browser camera access and a simple demo deployment.
 - Supabase Postgres — normalized storage for configuration, events, synthetic operations, metrics, insights, and recommendations.
 - Supabase Realtime — low-latency event synchronization between the iPhone camera page and Mac dashboard without transmitting video.
-- Portable CV runtime with a browser-capable MVP adapter — runs person/object detection and anonymous tracking at home while preserving a path to ONNX/OpenVINO/TensorRT on restaurant edge hardware.
+- MediaPipe Tasks Vision behind a portable adapter — the simplest Apache-licensed on-device browser runtime for the home MVP; normalized contracts preserve a path to ONNX/OpenVINO/TensorRT on restaurant edge hardware, and the chosen model artifact's distribution terms are recorded separately.
 - shadcn/ui preset `b78kTyma9Y` — fixed MVP design contract with standard accessible dashboard primitives and no bespoke visual system.
 - Vitest and Playwright — deterministic unit/integration coverage and owner-flow browser verification.
 
@@ -36,6 +36,7 @@ Historical Demo generates eight repeatable weeks of POS, staffing, kitchen, bar,
 - Supabase Realtime carries small event payloads between clients and Postgres persists canonical facts; raw frames and video are never stored ([Supabase Broadcast](https://supabase.com/docs/guides/realtime/broadcast)).
 - Supabase browser access uses publishable keys and RLS on exposed tables; secret/service-role credentials stay server-side.
 - Ultralytics YOLO is excluded from the initial closed-product stack because its default AGPL terms introduce commercial licensing obligations; the adapter boundary preserves future model choice ([Ultralytics licensing](https://www.ultralytics.com/license)).
+- MediaPipe Tasks is the home MVP runtime because it supports live on-device media processing across web and edge targets under Apache-2.0; EfficientDet-Lite0 is loaded from its official URL, while the model artifact's redistribution terms remain a separate pre-commercial check ([MediaPipe](https://github.com/google-ai-edge/mediapipe)).
 - Specialized CV plus deterministic rules is the production decision: detection, tracking, zones, and later pose/action recognition handle visual facts continuously. A VLM is optional for ambiguous clips, while the narrative LLM sees only structured metrics and evidence.
 - Departure is confirmed automatically from sustained absence plus available visit/POS evidence; the grace period is configurable and accelerated in Demo Speed. A returning anonymous track within the window continues the same visit, and the system must not claim certainty that video cannot support.
 - Employee detection uses a visible color marker during the home demo. Restaurant uniform classification or staff-system correlation requires real pilot data.
