@@ -11,9 +11,31 @@ describe("generateDemoDataset", () => {
   })
 
   it("changes generated activity when the seed changes", () => {
-    expect(generateDemoDataset("foodvision-v1")).not.toEqual(
-      generateDemoDataset("foodvision-v2")
-    )
+    const first = generateDemoDataset("foodvision-v1")
+    const second = generateDemoDataset("foodvision-v2")
+
+    expect(first).not.toEqual(second)
+    expect(first.restaurant.id).not.toBe(second.restaurant.id)
+    expect(first.visits[0]?.id).not.toBe(second.visits[0]?.id)
+  })
+
+  it("uses database-compatible UUIDs for every persisted entity", () => {
+    const data = generateDemoDataset("foodvision-v1")
+    const uuidPattern =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+    const ids = [
+      data.restaurant.id,
+      ...data.cameras.map((item) => item.id),
+      ...data.tables.map((item) => item.id),
+      ...data.visits.map((item) => item.id),
+      ...data.orders.map((item) => item.id),
+      ...data.staffShifts.map((item) => item.id),
+      ...data.tickets.map((item) => item.id),
+      ...data.reviews.map((item) => item.id),
+      ...data.events.map((item) => item.id),
+    ]
+
+    expect(ids.every((id) => uuidPattern.test(id))).toBe(true)
   })
 
   it("contains 20 tables, 56 days, and every planned scenario", () => {

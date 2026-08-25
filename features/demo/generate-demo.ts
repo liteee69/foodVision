@@ -20,11 +20,10 @@ import {
   type DemoScenario,
   type DemoScenarioKey,
 } from "./scenarios"
+import { createDemoId } from "./ids"
 
 const DEMO_DAY_COUNT = 56
 const DEMO_START_DATE_UTC = Date.UTC(2026, 5, 29)
-const RESTAURANT_ID = "restaurant_demo"
-const CAMERA_ID = "camera_demo"
 
 export type DemoDay = {
   date: string
@@ -59,10 +58,10 @@ function localTimestamp(date: string, hour: number, minute = 0) {
   return `${date}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00.000+03:00`
 }
 
-function createTables(): RestaurantTable[] {
+function createTables(seed: string, restaurantId: string): RestaurantTable[] {
   return Array.from({ length: 20 }, (_, index) => ({
-    id: `table_${String(index + 1).padStart(2, "0")}`,
-    restaurantId: RESTAURANT_ID,
+    id: createDemoId(`${seed}:table:${index + 1}`),
+    restaurantId,
     number: index + 1,
     capacity: index < 8 ? 2 : index < 16 ? 4 : 6,
   }))
@@ -75,6 +74,8 @@ function getScenarioKeys(date: string) {
 }
 
 function createStaffShifts(
+  seed: string,
+  restaurantId: string,
   date: string,
   scenarioKeys: readonly DemoScenarioKey[]
 ) {
@@ -119,8 +120,10 @@ function createStaffShifts(
     for (let index = 0; index < roleCount.scheduled; index += 1) {
       const isActive = index < roleCount.active
       shifts.push({
-        id: `shift_${date}_${roleCount.role}_${index + 1}`,
-        restaurantId: RESTAURANT_ID,
+        id: createDemoId(
+          `${seed}:shift:${date}:${roleCount.role}:${index + 1}`
+        ),
+        restaurantId,
         role: roleCount.role,
         scheduledStart: localTimestamp(date, 11),
         scheduledEnd: localTimestamp(date, 23),
@@ -135,6 +138,8 @@ function createStaffShifts(
 }
 
 function createReview(
+  seed: string,
+  restaurantId: string,
   date: string,
   dayIndex: number,
   scenarioKeys: readonly DemoScenarioKey[]
@@ -145,8 +150,8 @@ function createReview(
 
   if (scenarioKeys.includes("understaffed_tuesday")) {
     return {
-      id: `review_${date}`,
-      restaurantId: RESTAURANT_ID,
+      id: createDemoId(`${seed}:review:${date}`),
+      restaurantId,
       occurredAt: localTimestamp(date, 23, 15),
       rating: 2,
       textLt: "Aptarnavimas buvo lėtas, ilgai laukėme padavėjo.",
@@ -157,8 +162,8 @@ function createReview(
 
   if (scenarioKeys.includes("kitchen_bottleneck")) {
     return {
-      id: `review_${date}`,
-      restaurantId: RESTAURANT_ID,
+      id: createDemoId(`${seed}:review:${date}`),
+      restaurantId,
       occurredAt: localTimestamp(date, 23, 10),
       rating: 3,
       textLt: "Maisto laukėme per ilgai, nors padavėjas buvo dėmesingas.",
@@ -169,8 +174,8 @@ function createReview(
 
   if (scenarioKeys.includes("bar_bottleneck")) {
     return {
-      id: `review_${date}`,
-      restaurantId: RESTAURANT_ID,
+      id: createDemoId(`${seed}:review:${date}`),
+      restaurantId,
       occurredAt: localTimestamp(date, 23, 5),
       rating: 3,
       textLt: "Gėrimų laukėme ilgokai, tačiau maistas buvo puikus.",
@@ -181,8 +186,8 @@ function createReview(
 
   if (scenarioKeys.includes("slow_table_reset")) {
     return {
-      id: `review_${date}`,
-      restaurantId: RESTAURANT_ID,
+      id: createDemoId(`${seed}:review:${date}`),
+      restaurantId,
       occurredAt: localTimestamp(date, 23),
       rating: 3,
       textLt: "Prie stalo radome nešvarių indų, vėliau aptarnavo gerai.",
@@ -192,8 +197,8 @@ function createReview(
   }
 
   return {
-    id: `review_${date}`,
-    restaurantId: RESTAURANT_ID,
+    id: createDemoId(`${seed}:review:${date}`),
+    restaurantId,
     occurredAt: localTimestamp(date, 22, 45),
     rating: dayIndex % 6 === 0 ? 4 : 5,
     textLt: "Puikus maistas ir dėmesingas aptarnavimas, sugrįšime dar kartą.",
@@ -204,8 +209,10 @@ function createReview(
 
 export function generateDemoDataset(seed: string): DemoDataset {
   const random = createSeededRandom(seed)
+  const restaurantId = createDemoId(`${seed}:restaurant:demo`)
+  const cameraId = createDemoId(`${seed}:camera:demo`)
   const restaurant: Restaurant = {
-    id: RESTAURANT_ID,
+    id: restaurantId,
     name: "Demo restoranas",
     locale: "lt-LT",
     currency: "EUR",
@@ -213,13 +220,13 @@ export function generateDemoDataset(seed: string): DemoDataset {
   }
   const cameras: Camera[] = [
     {
-      id: CAMERA_ID,
-      restaurantId: RESTAURANT_ID,
+      id: cameraId,
+      restaurantId,
       name: "Demo salė",
       source: "browser",
     },
   ]
-  const tables = createTables()
+  const tables = createTables(seed, restaurantId)
   const days: DemoDay[] = []
   const visits: Visit[] = []
   const orders: Order[] = []
@@ -238,9 +245,9 @@ export function generateDemoDataset(seed: string): DemoDataset {
   ) => {
     eventSequence += 1
     const event = createOperationalEvent({
-      id: `event_${String(eventSequence).padStart(6, "0")}`,
-      restaurantId: RESTAURANT_ID,
-      cameraId: CAMERA_ID,
+      id: createDemoId(`${seed}:event:${eventSequence}`),
+      restaurantId,
+      cameraId,
       tableId,
       type,
       occurredAt,
@@ -261,9 +268,17 @@ export function generateDemoDataset(seed: string): DemoDataset {
     const hasSlowReset = scenarioKeys.includes("slow_table_reset")
 
     days.push({ date, scenarioKeys })
-    staffShifts.push(...createStaffShifts(date, scenarioKeys))
+    staffShifts.push(
+      ...createStaffShifts(seed, restaurantId, date, scenarioKeys)
+    )
 
-    const review = createReview(date, dayIndex, scenarioKeys)
+    const review = createReview(
+      seed,
+      restaurantId,
+      date,
+      dayIndex,
+      scenarioKeys
+    )
     if (review) {
       reviews.push(review)
     }
@@ -272,7 +287,7 @@ export function generateDemoDataset(seed: string): DemoDataset {
 
     for (let visitIndex = 0; visitIndex < visitCount; visitIndex += 1) {
       const visitNumber = dayIndex * 30 + visitIndex + 1
-      const visitId = `visit_${String(visitNumber).padStart(5, "0")}`
+      const visitId = createDemoId(`${seed}:visit:${visitNumber}`)
       const table = tables[(dayIndex * 3 + visitIndex) % tables.length]
       const isDinner = visitIndex >= 10
       const isWalkout = hasUnderstaffing && visitIndex >= visitCount - 4
@@ -302,7 +317,7 @@ export function generateDemoDataset(seed: string): DemoDataset {
 
         visits.push({
           id: visitId,
-          restaurantId: RESTAURANT_ID,
+          restaurantId,
           tableId: table.id,
           seatedAt,
           departedAt,
@@ -318,7 +333,7 @@ export function generateDemoDataset(seed: string): DemoDataset {
       }
 
       const orderNumber = orders.length + 1
-      const orderId = `order_${String(orderNumber).padStart(5, "0")}`
+      const orderId = createDemoId(`${seed}:order:${orderNumber}`)
       const orderOpenedAt = addMinutes(firstContactAt, random.integer(2, 5))
       const kitchenSentAt = addMinutes(orderOpenedAt, 1)
       const kitchenReadyAt = addMinutes(
@@ -368,7 +383,7 @@ export function generateDemoDataset(seed: string): DemoDataset {
 
       visits.push({
         id: visitId,
-        restaurantId: RESTAURANT_ID,
+        restaurantId,
         tableId: table.id,
         seatedAt,
         departedAt,
@@ -376,7 +391,7 @@ export function generateDemoDataset(seed: string): DemoDataset {
       })
       orders.push({
         id: orderId,
-        restaurantId: RESTAURANT_ID,
+        restaurantId,
         visitId,
         openedAt: orderOpenedAt,
         closedAt: orderClosedAt,
@@ -388,7 +403,7 @@ export function generateDemoDataset(seed: string): DemoDataset {
         refundedCents: isRefunded ? Math.round(totalCents * 0.5) : 0,
       })
       tickets.push({
-        id: `ticket_${orderId}_kitchen`,
+        id: createDemoId(`${seed}:ticket:${orderNumber}:kitchen`),
         orderId,
         station: "kitchen",
         sentAt: kitchenSentAt,
@@ -396,7 +411,7 @@ export function generateDemoDataset(seed: string): DemoDataset {
       })
       if (hasBarTicket) {
         tickets.push({
-          id: `ticket_${orderId}_bar`,
+          id: createDemoId(`${seed}:ticket:${orderNumber}:bar`),
           orderId,
           station: "bar",
           sentAt: barSentAt,
