@@ -1,18 +1,25 @@
 import { AppShell } from "@/components/app-shell"
+import { Overview } from "@/features/dashboard/overview"
+import { buildOverviewModel } from "@/features/dashboard/overview-model"
+import { loadDemoDataset } from "@/features/demo/load-demo-dataset"
 
-export default function Page() {
+const DEFAULT_DATE = "2026-08-18"
+
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ date?: string }>
+}) {
+  const dataset = await loadDemoDataset("foodvision-v1")
+  const requestedDate = (await searchParams).date
+  const selectedDate = dataset.days.some((day) => day.date === requestedDate)
+    ? requestedDate!
+    : DEFAULT_DATE
+  const model = await buildOverviewModel(dataset, selectedDate)
+
   return (
     <AppShell>
-      <div className="space-y-2">
-        <p className="text-sm text-muted-foreground">FoodVision</p>
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">
-          Operacijų apžvalga
-        </h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          Restorano veiklos rodikliai, problemų paaiškinimai ir konkretūs
-          veiksmai vienoje vietoje.
-        </p>
-      </div>
+      <Overview model={model} />
     </AppShell>
   )
 }

@@ -4,7 +4,7 @@ AI Restaurant Operations Manager is a Lithuanian-market MVP that combines synthe
 
 # How it works
 
-Historical Demo generates eight repeatable weeks of POS, staffing, kitchen, bar, review, and table-event data. Live Shift sends a home camera source through object detection, anonymous tracking, calibrated table zones, and a deterministic state machine into the same canonical event stream; restaurant sources later enter through RTSP/ONVIF, smart-camera metadata, or an edge appliance. Deterministic analytics join camera events with POS and operational facts, while optional VLM review handles only unresolved short clips and an LLM turns already-calculated findings into Lithuanian narratives.
+Historical Demo generates eight repeatable weeks of POS, staffing, kitchen, bar, review, and table-event data. The owner selects a date, compares seven core metrics and hourly revenue with prior matching weekdays, then opens a recommendation to inspect its evidence, confidence, baseline, action, cost, and estimated impact. Live Shift sends a home camera source through object detection, anonymous tracking, calibrated table zones, and a deterministic state machine into the same canonical event stream; restaurant sources later enter through RTSP/ONVIF, smart-camera metadata, or an edge appliance. Deterministic analytics join camera events with POS and operational facts, while optional VLM review handles only unresolved short clips and an LLM turns already-calculated findings into Lithuanian narratives.
 
 # Tech stack
 
@@ -43,6 +43,7 @@ Historical Demo generates eight repeatable weeks of POS, staffing, kitchen, bar,
 - Departure is confirmed automatically from sustained absence plus available visit/POS evidence; the grace period is configurable and accelerated in Demo Speed. A returning anonymous track within the window continues the same visit, and the system must not claim certainty that video cannot support.
 - Employee detection uses a visible color marker during the home demo. Restaurant uniform classification or staff-system correlation requires real pilot data.
 - Historical and live producers share one append-only operational event contract, preventing the dashboard and analytics from becoming demo-specific.
+- Historical pages receive display-ready Lithuanian view models; React components do not recalculate business metrics, preserving one deterministic analytics source of truth.
 - Analytics explicitly label facts, correlations, likely causes, and estimates. Recommendations never state unsupported causality.
 - VLM and narrative-LLM selection is deferred until labeled restaurant clips and Lithuanian recommendation cases can compare event accuracy, false departures, latency, structured-output reliability, privacy, and cost. Neither external model is required for the deterministic MVP core.
 - All internal code and data identifiers are English. All visible product copy uses Lithuanian with `lt-LT`, EUR, and `Europe/Vilnius`.
