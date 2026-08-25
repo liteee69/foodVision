@@ -22,3 +22,14 @@ test("owner opens the abnormal Tuesday recommendation", async ({ page }) => {
   await expect(page.getByText("Tikėtinas finansinis poveikis")).toBeVisible()
   await expect(page.getByText("Rekomendacija dar nepritaikyta")).toBeVisible()
 })
+
+test("invalid recommendation uses a Lithuanian not-found page", async ({
+  page,
+}) => {
+  await page.goto("/insights/nezinoma?date=2026-08-18")
+
+  await expect(
+    page.getByRole("heading", { name: "Puslapis nerastas" })
+  ).toBeVisible()
+  await expect(page.getByText("This page could not be found")).toHaveCount(0)
+})

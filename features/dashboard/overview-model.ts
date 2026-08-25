@@ -82,6 +82,22 @@ function getWeekday(date: string) {
   return new Date(`${date}T12:00:00.000Z`).getUTCDay()
 }
 
+function getComparableDates(dataset: DemoDataset, date: string) {
+  return dataset.days
+    .map((day) => day.date)
+    .filter(
+      (candidate) =>
+        candidate < date && getWeekday(candidate) === getWeekday(date)
+    )
+    .slice(-8)
+}
+
+export function getSupportedDemoDates(dataset: DemoDataset) {
+  return dataset.days
+    .map((day) => day.date)
+    .filter((date) => getComparableDates(dataset, date).length >= 3)
+}
+
 function getHourlyRevenue(dataset: DemoDataset, date: string) {
   const visitIds = new Set(
     dataset.visits
@@ -103,13 +119,7 @@ function getHourlyRevenue(dataset: DemoDataset, date: string) {
 
 function buildHourlyRevenue(dataset: DemoDataset, date: string) {
   const actual = getHourlyRevenue(dataset, date)
-  const comparisonDates = dataset.days
-    .map((day) => day.date)
-    .filter(
-      (candidate) =>
-        candidate < date && getWeekday(candidate) === getWeekday(date)
-    )
-    .slice(-8)
+  const comparisonDates = getComparableDates(dataset, date)
   const comparisons = comparisonDates.map((item) =>
     getHourlyRevenue(dataset, item)
   )
@@ -147,9 +157,20 @@ export async function buildOverviewModel(
   dataset: DemoDataset,
   selectedDate: string
 ): Promise<OverviewModel> {
+  const supportedDates = getSupportedDemoDates(dataset)
+  if (!supportedDates.includes(selectedDate)) {
+    throw new Error(`Unsupported comparison date: ${selectedDate}`)
+  }
+
   const current = calculateShiftMetrics(dataset, selectedDate)
   const baseline = buildComparableBaseline(dataset, selectedDate)
-  const recommendations = generateRecommendations(current, baseline)
+  const recommendations = generateRecommendations(current, baseline).toSorted(
+    (left, right) =>
+      right.confidence - left.confidence ||
+      (right.estimatedRevenueImpactCents ?? 0) -
+        (left.estimatedRevenueImpactCents ?? 0) ||
+      left.ruleKey.localeCompare(right.ruleKey)
+  )
   const narrativeProvider = new LithuanianTemplateProvider()
   const recommendationItems = await Promise.all(
     recommendations.slice(0, 5).map(async (recommendation) => {
@@ -173,6 +194,13 @@ export async function buildOverviewModel(
   const negativeReviews = selectedReviews.filter(
     (review) => review.sentiment === "negative"
   )
+  const slowServiceReviews = negativeReviews.filter((review) =>
+    review.topics.includes("service_speed")
+  )
+  const firstContactSlowed =
+    baseline.averageFirstContactSeconds > 0 &&
+    current.averageFirstContactSeconds >
+      baseline.averageFirstContactSeconds * 1.3
   const kitchenDelayed =
     baseline.kitchenPreparationSeconds > 0 &&
     current.kitchenPreparationSeconds > baseline.kitchenPreparationSeconds * 1.2
@@ -183,11 +211,11 @@ export async function buildOverviewModel(
   return {
     restaurantName: dataset.restaurant.name,
     selectedDate,
-    dateOptions: dataset.days
-      .map((day) => ({
-        value: day.date,
-        label: `${day.date} · ${dateFormatter.format(
-          new Date(`${day.date}T12:00:00.000Z`)
+    dateOptions: supportedDates
+      .map((date) => ({
+        value: date,
+        label: `${date} · ${dateFormatter.format(
+          new Date(`${date}T12:00:00.000Z`)
         )}`,
       }))
       .reverse(),
@@ -270,9 +298,11 @@ export async function buildOverviewModel(
       total: numberFormatter.format(selectedReviews.length),
       negative: numberFormatter.format(negativeReviews.length),
       message:
-        negativeReviews.length > 0
+        slowServiceReviews.length > 0 && firstContactSlowed
           ? "Neigiamuose atsiliepimuose minima lėta aptarnavimo pradžia. Šis ryšys sutampa su pamatuotu laukimo laiku, tačiau nėra laikomas įrodyta priežastimi."
-          : "Šios dienos atsiliepimuose pasikartojančių neigiamų aptarnavimo temų nenustatyta.",
+          : negativeReviews.length > 0
+            ? "Yra neigiamų atsiliepimų, tačiau jų temos nesutampa su pamatuotu pirmojo kontakto sulėtėjimu."
+            : "Šios dienos atsiliepimuose pasikartojančių neigiamų aptarnavimo temų nenustatyta.",
     },
   }
 }

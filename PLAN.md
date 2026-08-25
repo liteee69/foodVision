@@ -45,6 +45,7 @@ Historical Demo generates eight repeatable weeks of POS, staffing, kitchen, bar,
 - Historical and live producers share one append-only operational event contract, preventing the dashboard and analytics from becoming demo-specific.
 - Historical pages receive display-ready Lithuanian view models; React components do not recalculate business metrics, preserving one deterministic analytics source of truth.
 - Analytics explicitly label facts, correlations, likely causes, and estimates. Recommendations never state unsupported causality.
+- Historical comparisons are offered only after three prior matching weekdays exist. The primary anomalous demo day carries four prioritized recommendations; ordinary days may correctly show none rather than fabricated advice.
 - VLM and narrative-LLM selection is deferred until labeled restaurant clips and Lithuanian recommendation cases can compare event accuracy, false departures, latency, structured-output reliability, privacy, and cost. Neither external model is required for the deterministic MVP core.
 - All internal code and data identifiers are English. All visible product copy uses Lithuanian with `lt-LT`, EUR, and `Europe/Vilnius`.
 - The UI uses only the shadcn preset and standard components for MVP speed; advanced branding and motion are post-MVP work.
