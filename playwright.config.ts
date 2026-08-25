@@ -11,6 +11,10 @@ export default defineConfig({
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
     },
+    {
+      name: "webkit-mobile",
+      use: { ...devices["iPhone 15"] },
+    },
   ],
   webServer: {
     command: "pnpm dev --port 3100",
