@@ -2,7 +2,7 @@
 
 An AI operations assistant for restaurants. It compares a day with the same weekday in past weeks, shows what changed, and suggests actions with an estimated money impact.
 
-**Status:** MVP in progress. The analytics dashboard works on generated demo data. The computer vision part is still experimental and is not part of this repository yet.
+**Status:** MVP, on hold for now; I plan to come back to it. The analytics dashboard works on generated demo data. The computer vision part is still experimental and is not part of this repository yet.
 
 ![Dashboard](screenshots/dashboard.png)
 
