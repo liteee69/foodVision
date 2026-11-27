@@ -34,5 +34,6 @@ pnpm-debug.log*
 
 # environment and generated TypeScript
 .env*
+!.env.example
 *.tsbuildinfo
 next-env.d.ts
